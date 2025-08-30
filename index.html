@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مخطط سير العمل: استخلاص الحوض النهري</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f0f2f5;
+        }
+        .model-container {
+            background-color: #ffffff;
+            border: 1px solid #d1d5db;
+            padding: 2rem;
+            border-radius: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .model-title {
+            text-align: center;
+            font-size: 1.875rem;
+            font-weight: 700;
+            color: #1f2937;
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        .model-element {
+            padding: 0.75rem 1.5rem;
+            text-align: center;
+            font-weight: 600;
+            color: #1f2937;
+            border: 2px solid;
+            box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+            min-width: 150px;
+        }
+        .data-input {
+            background-color: #dbeafe;
+            border-color: #93c5fd;
+            border-radius: 9999px;
+        }
+        .tool {
+            background-color: #fef9c3;
+            border-color: #fde047;
+            border-radius: 0.375rem;
+        }
+        .data-output {
+            background-color: #dcfce7;
+            border-color: #86efac;
+            border-radius: 9999px;
+        }
+        .arrow {
+            font-size: 2.25rem;
+            color: #6b7280;
+            margin: 0 1rem;
+        }
+        .vertical-arrow {
+            display: block;
+            text-align: center;
+            font-size: 2.25rem;
+            color: #6b7280;
+            margin: -1rem 0;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+    <div class="max-w-5xl mx-auto model-container">
+        <h1 class="model-title">نموذج سير العمل (ModelBuilder) لاستخلاص الحوض النهري</h1>
+
+        <!-- Step 1: Fill -->
+        <div class="workflow-step">
+            <div class="model-element data-input">DEM الأصلي</div>
+            <div class="arrow">→</div>
+            <div class="model-element tool">أداة Fill</div>
+            <div class="arrow">→</div>
+            <div class="model-element data-output">DEM_Filled</div>
+        </div>
+        <div class="vertical-arrow">↓</div>
+
+        <!-- Step 2: Flow Direction -->
+        <div class="workflow-step">
+            <div class="model-element data-input">DEM_Filled</div>
+            <div class="arrow">→</div>
+            <div class="model-element tool">أداة Flow Direction</div>
+            <div class="arrow">→</div>
+            <div class="model-element data-output">Flow_Direction</div>
+        </div>
+        <div class="vertical-arrow">↓</div>
+        
+        <!-- Step 3: Flow Accumulation -->
+        <div class="workflow-step">
+            <div class="model-element data-input">Flow_Direction</div>
+            <div class="arrow">→</div>
+            <div class="model-element tool">أداة Flow Accumulation</div>
+            <div class="arrow">→</div>
+            <div class="model-element data-output">Flow_Accumulation</div>
+        </div>
+        <div class="vertical-arrow">↓</div>
+
+        <!-- Step 4: Stream Raster -->
+        <div class="workflow-step">
+            <div class="model-element data-input">Flow_Accumulation</div>
+            <div class="arrow">→</div>
+            <div class="model-element tool">أداة Raster Calculator</div>
+            <div class="arrow">→</div>
+            <div class="model-element data-output">Stream_Raster</div>
+        </div>
+        <div class="vertical-arrow">↓</div>
+        
+        <!-- Step 5: Snap Pour Point -->
+        <div class="workflow-step">
+             <div class="model-element data-input">نقطة المصب</div>
+             <div class="arrow">+</div>
+             <div class="model-element data-input">Flow_Accumulation</div>
+            <div class="arrow">→</div>
+            <div class="model-element tool">أداة Snap Pour Point</div>
+            <div class="arrow">→</div>
+            <div class="model-element data-output">Snapped_Pour_Point</div>
+        </div>
+        <div class="vertical-arrow">↓</div>
+
+        <!-- Step 6: Watershed -->
+        <div class="workflow-step">
+            <div class="model-element data-input">Flow_Direction</div>
+             <div class="arrow">+</div>
+            <div class="model-element data-input">Snapped_Pour_Point</div>
+            <div class="arrow">→</div>
+            <div class="model-element tool">أداة Watershed</div>
+            <div class="arrow">→</div>
+            <div class="model-element data-output">Watershed_Raster</div>
+        </div>
+        <div class="vertical-arrow">↓</div>
+
+        <!-- Step 7: Final Output -->
+        <div class="workflow-step">
+            <div class="model-element data-input">Watershed_Raster</div>
+            <div class="arrow">→</div>
+            <div class="model-element tool">أداة Raster to Polygon</div>
+            <div class="arrow">→</div>
+            <div class="model-element data-output" style="background-color: #fecaca; border-color: #f87171;">الشكل النهائي للحوض</div>
+        </div>
+    </div>
+</body>
+</html>
+```
+```
